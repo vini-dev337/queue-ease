@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import FormInput from "../components/FormInput";
+import api from "../api/axios";
 
 const Signup = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     // stops the browser from reloading the page
     if (!name) {
@@ -28,13 +28,22 @@ const Signup = () => {
       setError("Password must be at least 6 characters");
       return;
     }
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
+  
     setError("");
-    console.log("signup form submitted");
-    console.log(`Name is ${name}, email is ${email}`);
+
+    try {
+      const response = await api.post("/auth/register", {
+        name,
+        email,
+        password
+      });
+
+      setError("");
+      console.log(response.data);
+
+    } catch (error) {
+      setError(error.response?.data?.message || "Something went wrong");
+    }
   };
 
   return (

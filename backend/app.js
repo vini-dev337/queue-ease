@@ -3,6 +3,7 @@ import authRoutes from './routes/authRoutes.js';
 import cookieParser from 'cookie-parser';
 import verifyToken from './middlewares/verifyToken.js';
 import authorizeUser from './middlewares/authorizeUser.js';
+import cors from 'cors';
 
 const app = express();
 
@@ -14,6 +15,11 @@ app.get("/",(req,res)=>{
     res.send("server is running");
 })
 
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}))
+
 app.get(
     "/api/test",
     verifyToken,
@@ -22,8 +28,9 @@ app.get(
         res.json({
             success: true,
             message: "Access granted"
-        });
+        });  
     }
+    
 );
 
 app.use("/api/auth",authRoutes);

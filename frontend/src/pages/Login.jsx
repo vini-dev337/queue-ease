@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import FormInput from "../components/FormInput";
+import api from "../api/axios";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async(e) => {
     e.preventDefault();
     // stops the browser from reloading the page
     // use validator
@@ -19,9 +20,19 @@ const Login = () => {
       setError("Please enter your password");
       return;
     }
-    setError("");
-    console.log("form submitted");
-    console.log(`Email is ${email}`);
+    try {
+      const response = await api.post("/auth/login",{
+        email,
+        password
+      });
+      const test = await api.get("/test")
+      console.log(test.data);
+        
+      setError("");
+    } catch (error) {
+      console.log(error.response?.data);
+    }
+    
   };
 
   return (
