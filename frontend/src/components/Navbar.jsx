@@ -1,44 +1,25 @@
-import { NavLink, Link, useNavigate } from 'react-router'
-import LoginMenu from './LoginMenu'
-import api from '../api/axios';
-
-const linkClass = ({ isActive }) =>
-  isActive ? 'font-semibold text-primary' : 'text-subtext hover:text-primary'
+import LoginMenu from './LoginMenu';
+import LogOut from './LogOut';
+import NavItem from './NavItem';
+import QueueEaseLogo from './QueueEaseLogo';
+import { useAuth } from '../context/AuthContext';
 
 function Navbar() {
-  const navigate = useNavigate();
+  const { isLoggedIn } = useAuth();
 
-  const handleLogOut = async () => {
-    try {
-      const response = await api.post("/auth/logout");
-  
-      if (response.data.success) {
-        navigate("/");
-      }
-    } catch (error) {
-      console.log("Full error:", error);
-  console.log("Backend response:", error.response);
-  console.log("Error message:", error.message);
-}
-    
-  }
   return (
     <nav className="flex h-18 items-center justify-between border-b border-line bg-white px-8 shadow-md">
-      <Link to="/" className="text-2xl font-bold text-primary">
-        QueueEase
-      </Link>
+      <QueueEaseLogo />
 
       <div className="flex items-center gap-8">
-        <NavLink to="/" end className={linkClass}>Home</NavLink>
-        <NavLink to="/my-bookings" className={linkClass}>My Bookings</NavLink>
-        <NavLink to="/contact" className={linkClass}>Contact</NavLink>
-        <LoginMenu />
-        <button onClick={handleLogOut} className={linkClass({ isActive: false })}>
-          Log out
-        </button>
+        <NavItem to="/">Home</NavItem>
+        <NavItem to="/my-bookings">My Bookings</NavItem>
+        <NavItem to="/contact">Contact</NavItem>
+
+        {isLoggedIn ? <LogOut /> : <LoginMenu />}
       </div>
     </nav>
-  )
+  );
 }
 
-export default Navbar
+export default Navbar;

@@ -1,95 +1,117 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link , useNavigate } from "react-router";
 import FormInput from "../components/FormInput";
 import api from "../api/axios";
+import SignupValidator from "../utils/SignupValidator";
 
 const Signup = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
+  const [signupError, setSignupError] = useState("");
+
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // stops the browser from reloading the page
-    if (!name) {
-      setError("Please enter your name");
+
+    const validationErrors = SignupValidator(name, email, password);
+
+    setErrors(validationErrors);
+    setSignupError("");
+
+    if (Object.keys(validationErrors).length > 0) {
       return;
     }
-    if (!email) {
-      setError("Please enter your email");
-      return;
-    }
-    if (!password) {
-      setError("Please enter a password");
-      return;
-    }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
-      return;
-    }
-  
-    setError("");
 
     try {
       const response = await api.post("/auth/register", {
         name,
         email,
-        password
+        password,
       });
 
-      setError("");
-      console.log(response.data);
+      if (response.data.success) {
+        navigate("/");
+      }
 
     } catch (error) {
-      setError(error.response?.data?.message || "Something went wrong");
+      setSignupError(
+        error.response?.data?.message || "Something went wrong"
+      );
     }
   };
 
   return (
-    <div className="w-full min-h-dvh flex items-center justify-center p-4 pb-32">
-      <div className="w-full max-w-120 border border-gray-200 rounded-md shadow-xl bg-white">
-        <h1 className="p-5 pl-6 pt-8 font-extrabold text-[24px]">
+    <div className="flex min-h-dvh w-full items-center justify-center p-4 pb-32">
+      <div className="w-full max-w-120 rounded-md border border-gray-200 bg-white shadow-xl">
+        <h1 className="p-5 pl-6 pt-8 text-[24px] font-extrabold">
           Create your account
         </h1>
 
         <form onSubmit={handleSubmit}>
-          <div className="w-full p-4 space-y-6">
-            <FormInput
-              label="Name"
-              id="name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Enter your name"
-            />
+          <div className="w-full space-y-6 p-4">
+            <div>
+              <FormInput
+                label="Name"
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setErrors((prev) => ({ ...prev, name: "" }));
+                }}
+                placeholder="Enter your name"
+              />
+              {errors.name && (
+                <p className="mt-1 text-sm text-red-500">{errors.name}</p>
+              )}
+            </div>
 
-            <FormInput
-              label="Email"
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-            />
+            <div>
+              <FormInput
+                label="Email"
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setErrors((prev) => ({ ...prev, email: "" }));
+                }}
+                placeholder="Enter your email"
+              />
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-500">{errors.email}</p>
+              )}
+            </div>
 
-            <FormInput
-              label="Password"
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Create a password"
-            />
-
+            <div>
+              <FormInput
+                label="Password"
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setErrors((prev) => ({ ...prev, password: "" }));
+                }}
+                placeholder="Create a password"
+              />
+              {errors.password && (
+                <p className="mt-1 text-sm text-red-500">{errors.password}</p>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-col gap-6 p-4">
-            {error && <p className="text-red-500 font-bold">{error}</p>}
+            {signupError && (
+              <p className="font-bold text-red-500">{signupError}</p>
+            )}
 
             <button
               type="submit"
-              className="bg-blue-500 text-white h-10 w-full font-bold rounded-md"
+              className="h-10 w-full rounded-md bg-blue-500 font-bold text-white"
             >
               Sign up
             </button>
@@ -97,7 +119,7 @@ const Signup = () => {
             <div className="text-center">
               <p>
                 Already have an account?{" "}
-                <Link to="/login" className="text-blue-500 font-bold">
+                <Link to="/login" className="font-bold text-blue-500">
                   Log in
                 </Link>
               </p>
