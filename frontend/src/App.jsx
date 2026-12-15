@@ -6,6 +6,7 @@ import MyBookings from './pages/MyBookings'
 import Login from './pages/Login'
 import SignUp from './pages/SignUp'
 import ForgotPassword from './pages/ForgotPassword'
+import Slots from './pages/Slots'
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path='/signup' element={<SignUp/>}/>
         <Route path='/forgotpassword' element={<ForgotPassword/>}/>
+        <Route path='/slots' element = {<Slots/>}/>
       </Routes>
     </main>
     </div >
